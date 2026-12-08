@@ -32,12 +32,12 @@ class _LoggingScreenState extends State<LoggingScreen> {
                 child: OutlinedButton(
                   onPressed: () => setState(() => _selectedTab = 0),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: _selectedTab == 0 ? Colors.blue : null,
+                    backgroundColor: _selectedTab == 0 ? Theme.of(context).colorScheme.primary : null,
                   ),
                   child: Text(
                     'Log Meal',
                     style: TextStyle(
-                      color: _selectedTab == 0 ? Colors.white : null,
+                      color: _selectedTab == 0 ? Theme.of(context).colorScheme.onPrimary : null,
                     ),
                   ),
                 ),
@@ -47,12 +47,12 @@ class _LoggingScreenState extends State<LoggingScreen> {
                 child: OutlinedButton(
                   onPressed: () => setState(() => _selectedTab = 1),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: _selectedTab == 1 ? Colors.blue : null,
+                    backgroundColor: _selectedTab == 1 ? Theme.of(context).colorScheme.primary : null,
                   ),
                   child: Text(
                     'Log Workout',
                     style: TextStyle(
-                      color: _selectedTab == 1 ? Colors.white : null,
+                      color: _selectedTab == 1 ? Theme.of(context).colorScheme.onPrimary : null,
                     ),
                   ),
                 ),

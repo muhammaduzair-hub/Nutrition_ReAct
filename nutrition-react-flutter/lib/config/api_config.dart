@@ -6,8 +6,8 @@ class ApiConfig {
   // API Endpoints
   static const String loginEndpoint = '/api/auth/login';
   static const String registerEndpoint = '/api/auth/register';
-  static const String logMealEndpoint = '/api/meals/log';
-  static const String logWorkoutEndpoint = '/api/workouts/log';
+  static const String logMealEndpoint = '/api/meals';
+  static const String logWorkoutEndpoint = '/api/workouts';
   static const String getDashboardEndpoint = '/api/dashboard';
   static const String chatEndpoint = '/api/chat';
   static const String analyticsEndpoint = '/api/analytics';

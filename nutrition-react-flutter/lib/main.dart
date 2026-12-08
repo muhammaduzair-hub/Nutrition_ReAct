@@ -5,6 +5,9 @@ import 'screens/dashboard_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/logging_screen.dart';
 import 'screens/analytics_screen.dart';
+import 'screens/login_screen.dart';
+import 'services/api_service.dart';
+import 'theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,17 +21,13 @@ class NutritionReactApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Nutrition ReAct',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-        brightness: Brightness.light,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      home: ValueListenableBuilder<bool>(
+        valueListenable: ApiService().loggedIn,
+        builder: (context, loggedIn, _) =>
+            loggedIn ? const HomeScreen() : const LoginScreen(),
       ),
-      darkTheme: ThemeData(
-        primarySwatch: Colors.blue,
-        useMaterial3: true,
-        brightness: Brightness.dark,
-      ),
-      home: const HomeScreen(),
     );
   }
 }
@@ -75,10 +74,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Nutrition ReAct'),
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            onPressed: () => ApiService().logout(),
+          ),
+        ],
       ),
-      body: SingleChildScrollView(
-        child: _buildResponsiveBody(context),
-      ),
+      body: _buildResponsiveBody(context),
       bottomNavigationBar: BottomNavigationBar(
         items: _navItems,
         currentIndex: _selectedIndex,
@@ -94,9 +98,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildResponsiveBody(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 600;
-    
+    // Scroll each tab's content, never the layout shell: the NavigationRail
+    // and Chat (Column + Expanded) both need a bounded height. Chat scrolls
+    // its own message list; the other tabs are plain columns.
+    final screen = _selectedIndex == 1
+        ? _screens[_selectedIndex]
+        : SingleChildScrollView(child: _screens[_selectedIndex]);
+
     if (isMobile) {
-      return _screens[_selectedIndex];
+      return screen;
     } else {
       // Tablet/Desktop layout with sidebar
       return Row(
@@ -128,9 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          Expanded(
-            child: _screens[_selectedIndex],
-          ),
+          Expanded(child: screen),
         ],
       );
     }

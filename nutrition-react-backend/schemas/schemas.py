@@ -1,5 +1,5 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, Field, StringConstraints
+from typing import Annotated, Optional
 from datetime import datetime
 
 # User Schemas
@@ -23,9 +23,9 @@ class UserResponse(BaseModel):
 
 # Workout Schemas
 class WorkoutCreate(BaseModel):
-    type: str
-    duration_minutes: int
-    intensity: str
+    type: str = Field(min_length=1)
+    duration_minutes: int = Field(gt=0, le=1440)
+    intensity: str = Field(min_length=1)
 
 class WorkoutResponse(BaseModel):
     id: int
@@ -38,11 +38,12 @@ class WorkoutResponse(BaseModel):
 
 # Meal Schemas
 class MealCreate(BaseModel):
-    food_name: str
-    calories: int
-    protein_g: float
-    carbs_g: float
-    fat_g: float
+    food_name: str = Field(min_length=1)
+    calories: int = Field(ge=0, le=20000)
+    # bounds also reject inf/NaN, which would poison the day's SUM
+    protein_g: float = Field(ge=0, le=2000)
+    carbs_g: float = Field(ge=0, le=2000)
+    fat_g: float = Field(ge=0, le=2000)
 
 class MealResponse(BaseModel):
     id: int
@@ -57,9 +58,32 @@ class MealResponse(BaseModel):
 
 # Chat Schemas
 class ChatMessage(BaseModel):
-    content: str
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 class ChatResponse(BaseModel):
     type: str
     content: str
     timestamp: datetime
+
+# Dashboard Schemas
+class DashboardTargets(BaseModel):
+    calories: int
+    protein_g: float
+
+class DashboardTotals(BaseModel):
+    calories: int
+    protein_g: float
+    carbs_g: float
+    fat_g: float
+
+class ActivityItem(BaseModel):
+    kind: str  # 'meal' or 'workout'
+    title: str
+    detail: str
+    at: datetime
+
+class DashboardResponse(BaseModel):
+    name: str
+    targets: DashboardTargets
+    totals: DashboardTotals
+    recent: list[ActivityItem]
